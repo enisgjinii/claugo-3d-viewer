@@ -1,33 +1,93 @@
 import { useGLTF } from '@react-three/drei'
-import { useLayoutEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import gsap from 'gsap'
 import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { CLAUGO_PRODUCT } from '../../config/product.ts'
 import { VIEWER } from '../../config/viewer.ts'
-import { measureObject, prepareGltfMaterials, type ModelFit } from '../../utils/model.ts'
+import { createFabricColorWipe } from '../../utils/fabricColorWipe.ts'
+import { cloneProductScene, measureObject, prepareGltfMaterials, type ModelFit } from '../../utils/model.ts'
 
 useGLTF.setDecoderPath(VIEWER.dracoDecoderPath)
 useGLTF.preload(CLAUGO_PRODUCT.models.open, VIEWER.dracoDecoderPath, false)
 
 interface ProductModelProps {
   url: string
+  colorId: string
+  intro: boolean
+  reducedMotion: boolean
   onFit: (fit: ModelFit) => void
 }
 
-export function ProductModel({ url, onFit }: ProductModelProps) {
+function settleModel(group: THREE.Group, fromYaw: number, fromScale: number, reducedMotion: boolean): void {
+  gsap.killTweensOf(group.rotation)
+  gsap.killTweensOf(group.scale)
+  if (reducedMotion) {
+    group.rotation.y = VIEWER.modelYaw
+    group.scale.set(1, 1, 1)
+    return
+  }
+  group.rotation.y = fromYaw
+  group.scale.setScalar(fromScale)
+  gsap.to(group.rotation, { y: VIEWER.modelYaw, duration: 1.15, ease: 'power3.out' })
+  gsap.to(group.scale, { x: 1, y: 1, z: 1, duration: 1.15, ease: 'power3.out' })
+}
+
+export function ProductModel({ url, colorId, intro, reducedMotion, onFit }: ProductModelProps) {
   const gltf = useGLTF(url, VIEWER.dracoDecoderPath, false)
+  const scene = useMemo(() => cloneProductScene(gltf.scene), [gltf.scene])
+  useEffect(() => () => {
+    const materials = new Set<THREE.Material>()
+    scene.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return
+      for (const material of Array.isArray(child.material) ? child.material : [child.material]) materials.add(material)
+    })
+    materials.forEach((material) => material.dispose())
+  }, [scene])
   const gl = useThree((state) => state.gl)
-  const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+  const groupRef = useRef<THREE.Group>(null)
+  const colorWipe = useRef<ReturnType<typeof createFabricColorWipe> | null>(null)
+  const colorInitialized = useRef(false)
+  const anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy())
   const fit = useMemo(() => {
-    prepareGltfMaterials(gltf.scene, anisotropy)
-    return measureObject(gltf.scene)
-  }, [anisotropy, gltf.scene])
+    prepareGltfMaterials(scene, anisotropy)
+    return measureObject(scene)
+  }, [anisotropy, scene])
+
+  useLayoutEffect(() => {
+    const group = groupRef.current
+    if (!group) return
+    if (intro) settleModel(group, VIEWER.modelYaw - 0.72, 0.9, reducedMotion)
+    else {
+      group.rotation.y = VIEWER.modelYaw
+      group.scale.set(1, 1, 1)
+    }
+    return () => {
+      gsap.killTweensOf(group.rotation)
+      gsap.killTweensOf(group.scale)
+    }
+  }, [intro, reducedMotion])
+
+  useLayoutEffect(() => {
+    const wipe = createFabricColorWipe(scene, fit.size.y)
+    colorWipe.current = wipe
+    colorInitialized.current = false
+    return () => {
+      wipe.dispose()
+      colorWipe.current = null
+    }
+  }, [fit.size.y, scene])
+
+  useLayoutEffect(() => {
+    colorWipe.current?.setColor(colorId, colorInitialized.current && !reducedMotion)
+    colorInitialized.current = true
+  }, [colorId, scene, reducedMotion])
 
   useLayoutEffect(() => {
     onFit(fit)
     if (import.meta.env.DEV) {
       const materials: string[] = []
-      gltf.scene.traverse((child) => {
+      scene.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return
         const list = Array.isArray(child.material) ? child.material : [child.material]
         for (const material of list) {
@@ -45,12 +105,12 @@ export function ProductModel({ url, onFit }: ProductModelProps) {
         materials,
       })
     }
-  }, [fit, onFit, url])
+  }, [fit, onFit, scene, url])
 
   return (
-    <group rotation={[0, VIEWER.modelYaw, 0]}>
+    <group ref={groupRef}>
       <group position={[fit.offset.x, fit.offset.y, fit.offset.z]}>
-        <primitive object={gltf.scene} />
+        <primitive object={scene} dispose={null} />
       </group>
     </group>
   )

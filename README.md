@@ -1,6 +1,6 @@
 # CLAUGO Tote — interactive product viewer
 
-Phase 1 studio viewer for the CLAUGO tote. It shows the open bag, with a full orbit, restrained zoom, and a quiet editorial frame. Closed-bag inspection, the organizer, and Shopify are intentionally not customer features yet.
+Studio viewer for the CLAUGO tote with open/closed models, five animated camera views, zoom controls, optional turntable, and responsive product presentation. Organizer and Shopify integration remain future work.
 
 ## Architecture
 
@@ -13,7 +13,6 @@ src/components/viewer/ViewerCamera.tsx  pose, near/far, reset, load ease
 src/components/viewer/ViewerControls.tsx orbit limits and touch mapping
 src/components/viewer/ViewerLighting.tsx analytic studio lights and contact shadow
 src/components/viewer/ViewerLoader.tsx  progress and load error
-src/components/viewer/ViewerToolbar.tsx fullscreen and gesture hints
 src/components/viewer/ViewerErrorBoundary.tsx
 src/components/viewer/ViewerDebug.tsx   dev-only open / closed / reset
 src/config/product.ts                   names, model paths, colour slots
@@ -46,14 +45,14 @@ Original files are copied, never modified. Runtime paths:
 | Role | URL |
 | --- | --- |
 | Open tote (Phase 1) | `/models/claugo/original/Qanta_Hapur.glb` |
-| Closed tote (dev inspection only) | `/models/claugo/original/Qanta_Claugo.glb` |
+| Closed tote | `/models/claugo/original/Qanta_Claugo.glb` |
 | Staged textures | `/textures/claugo/original/` |
 
-Both GLBs require `KHR_draco_mesh_compression`. The Draco decoder is local at `/draco/` so the viewer does not fetch a CDN. Only the open model is preloaded. The closed model loads when Inspection → Closed is used in `npm run dev`.
+Both GLBs require `KHR_draco_mesh_compression`. The Draco decoder is local at `/draco/` so the viewer does not fetch a CDN. Only the open model is preloaded. The closed model loads on demand when Closed tote is selected.
 
 `public/models/claugo/optimized/` and `public/textures/claugo/optimized/` are reserved. Do not replace the original runtime paths until an optimized copy is visually checked.
 
-Production `vite build` omits the closed GLB and the external PNGs from `dist`. They are not requested by the customer build. `npm run dev` still serves them.
+Production includes both GLBs. Unused external PNGs are omitted from `dist`; each model uses its embedded maps.
 
 The optional FBX was left in place and is not part of the web app:
 
@@ -68,7 +67,7 @@ The optional FBX was left in place and is not part of the web app:
 
 ### Add a second colour
 
-`CLAUGO_PRODUCT.colors` has one entry, `authored`, which means “use the materials in the GLB”. There is a TODO in `src/config/product.ts`. Add the real variant there — a material name, a texture set, or another GLB path — when it exists. Do not add a fake swatch. The stage already exposes `data-color` for that future control.
+`CLAUGO_PRODUCT.colors` lists Ink (authored texture) and Cognac (`#874829`). The left swatches switch colors without moving the product or camera. Cognac recolors the blue print accents, preserving the dark ground and neutral details. Variants retain native 4K detail and use independent image sources to preserve reversible switching. Desktop hover exposes copyable color codes.
 
 ### Organizer, later
 
@@ -77,11 +76,11 @@ Keep `organizerVisible` false for customers. When the pouch is a named mesh or a
 ## Rendering notes
 
 - Renderer: antialias, sRGB output, ACES, DPR capped at 2.
-- Reflections come from a local `RoomEnvironment` PMREM, not a network HDR.
+- Reflections come from four local softbox Lightformers captured into a 256px environment once per model state. No network HDR is required.
 - Imported materials are preserved. Colour maps stay sRGB. Normal, roughness, metalness, and specular-intensity maps stay linear.
 - The open GLB embeds diffuse and metallic-roughness only. It has no normal map. The external `qanta_normal.png` matches the closed file’s embedded normal and a different vertex count, so it is not applied to the open mesh.
-- Contact shadow is subtle and baked for the static product. There is no auto-rotate.
-- `prefers-reduced-motion` disables damping and the load ease.
+- Contact shadows settle over 90 frames after loading. Optional slow turntable rotates the camera and stops on orbit interaction.
+- `prefers-reduced-motion` disables damping, camera/model animation, and turntable.
 
 ## Optimization
 
@@ -97,4 +96,16 @@ Shopify comes later: ship this viewer as a theme section or app embed, keep vari
 
 ## Inspection
 
-In development, the Inspection panel can show Open, Closed, and Reset camera. That panel is stripped from production builds. Reset is the same action a later camera sequence will call.
+The compact bottom dock contains an open/closed switch and an expandable camera panel with Overview/Front/Side/Interior/Detail. The panel supports Escape, outside-click dismissal, arrow-key navigation, and focus restoration. Zoom, reset, and turntable controls are public. Interior automatically selects the open model. Reset restores Overview and stops rotation.
+
+## Brand opening
+
+`ViewerOpening.tsx` runs a GSAP timeline once per viewer mount: six masked slices reveal the official logo on a dark stage, then the logo moves into the live header while the curtain lifts. The reveal lasts about 2.1 seconds, followed by a 1.15-second handoff; it waits for model readiness before the handoff. The viewer loads behind the overlay and stays inert until the opening ends. Model and color changes do not replay it. Reduced motion uses a short fade without the slice reveal or logo travel. GSAP contexts are reverted on unmount.
+
+The canvas fills the complete `100dvh` stage at every breakpoint. Header, color, camera, and utility controls float over it; camera framing keeps the overview proportional without reserving canvas strips for controls.
+
+Color changes use `fabricColorWipe.ts`: a GSAP-driven shader uniform blends the original and selected 4K maps along model height, with a feathered edge travelling down the fabric in about 1.25 seconds. Rapid toggles reverse the active front; reduced motion and initial model loads apply the selected texture immediately. Controllers restore shader hooks and cancel tweens when switching models.
+
+## Color comparison
+
+Compare in the bottom dock opens two real canvases, side by side on desktop and stacked on portrait mobile. Each pane owns a cloned model and independent materials, while sharing immutable source geometry and cached color textures. Each pane has its own color selector; the regular left picker is hidden. `comparisonRig.ts` synchronizes camera position, target, and orientation without React updates per frame, transferring control to whichever pane receives input. Camera presets, zoom buttons, reset, open/closed state, and turntable remain shared. Done returns to the single viewer with the left pane's color. Comparison caps DPR at 1.5 on desktop and 1 on mobile.

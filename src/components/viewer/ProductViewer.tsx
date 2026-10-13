@@ -5,11 +5,16 @@ import * as THREE from 'three'
 import { CLAUGO_PRODUCT, modelUrlForView } from '../../config/product.ts'
 import { VIEWER } from '../../config/viewer.ts'
 import { useResponsiveViewer } from '../../hooks/useResponsiveViewer.ts'
-import type { ProductState, ProductView } from '../../types/product.ts'
+import type { CameraView, ProductState, ProductView } from '../../types/product.ts'
 import { ProductScene } from './ProductScene.tsx'
-import { ViewerDebug } from './ViewerDebug.tsx'
+import { CompareColors } from './CompareColors.tsx'
+import { createComparisonRig } from '../../utils/comparisonRig.ts'
+import { ViewerColors } from './ViewerColors.tsx'
+import { RotateCcw, Rotate3d, Plus, Minus } from 'lucide-react'
+import { ViewerCameraMenu } from './ViewerCameraMenu.tsx'
+import { ViewerOpening } from './ViewerOpening.tsx'
+import { ViewerFab } from './ViewerFab.tsx'
 import { ViewerLoadError, ViewerLoader } from './ViewerLoader.tsx'
-import { ViewerToolbar } from './ViewerToolbar.tsx'
 import '../../styles/viewer.css'
 
 const CANVAS_LABEL =
@@ -37,6 +42,10 @@ function configureRenderer(gl: THREE.WebGLRenderer): void {
 
 export function ProductViewer() {
   const stageRef = useRef<HTMLElement>(null)
+  const viewerRef = useRef<HTMLDivElement>(null)
+  const headerLogoRef = useRef<HTMLImageElement>(null)
+  const [openingComplete, setOpeningComplete] = useState(false)
+  const completeOpening = useCallback(() => setOpeningComplete(true), [])
   const { isMobile, reducedMotion } = useResponsiveViewer()
   const [webglReady] = useState(supportsWebGL)
   const [product, setProduct] = useState<ProductState>({
@@ -45,30 +54,74 @@ export function ProductViewer() {
     organizerVisible: false,
     presentation: CLAUGO_PRODUCT.defaultPresentation,
   })
+  const [comparing, setComparing] = useState(false)
+  const [rightColor, setRightColor] = useState<string>(CLAUGO_PRODUCT.colors[1].id)
+  const [rightReady, setRightReady] = useState(false)
+  const [comparisonRig] = useState(createComparisonRig)
+  const handleRightReady = useCallback(() => setRightReady(true), [])
+  const [cameraView, setCameraView] = useState<CameraView>('hero')
+  const [rotating, setRotating] = useState(false)
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState<Error | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [resetToken, setResetToken] = useState(0)
-  const [hintsVisible, setHintsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
+  const [viewIntro, setViewIntro] = useState(false)
   const fullscreenSupported = typeof document !== 'undefined' && document.fullscreenEnabled
   const { progress, active } = useProgress()
   const modelUrl = modelUrlForView(product.view)
 
   const handleReady = useCallback(() => setReady(true), [])
   const handleError = useCallback((error: Error) => setLoadError(error), [])
-  const resetCamera = useCallback(() => setResetToken((token) => token + 1), [])
+  const stopRotation = useCallback(() => setRotating(false), [])
+  const resetCamera = useCallback(() => {
+    setCameraView('hero')
+    setRotating(false)
+    setResetToken((token) => token + 1)
+  }, [])
+  const toggleCompare = () => {
+    setComparing((value) => !value)
+    setRightReady(false)
+    setRightColor(CLAUGO_PRODUCT.colors.find((color) => color.id !== product.color)?.id ?? CLAUGO_PRODUCT.colors[0].id)
+    setRotating(false)
+    setCameraView('hero')
+    setViewIntro(false)
+    setResetToken((token) => token + 1)
+  }
+  const selectCamera = (view: CameraView) => {
+    setCameraView(view)
+    setRotating(false)
+    setResetToken((token) => token + 1)
+    if (view === 'interior' && product.view !== 'open') {
+      selectView('open')
+      setCameraView('interior')
+    }
+  }
+  const zoom = (direction: number) => {
+    const canvas = stageRef.current?.querySelector('canvas')
+    canvas?.dispatchEvent(new WheelEvent('wheel', { deltaY: direction * 120, bubbles: true, cancelable: true }))
+  }
+
+  const selectColor = useCallback((color: string) => {
+    setProduct((current) => ({ ...current, color }))
+  }, [])
 
   const selectView = useCallback((view: ProductView) => {
+    if (view === product.view) return
+    setRotating(false)
+    setCameraView('hero')
+    setViewIntro(true)
     setLoadError(null)
     setReady(false)
+    setRightReady(false)
     setProduct((current) => ({ ...current, view }))
-  }, [])
+  }, [product.view])
 
   const retry = useCallback(() => {
     useGLTF.clear(modelUrl)
     setLoadError(null)
     setReady(false)
+    setRightReady(false)
     setAttempt((value) => value + 1)
   }, [modelUrl])
 
@@ -90,18 +143,12 @@ export function ProductViewer() {
   }, [])
 
   useEffect(() => {
-    const node = stageRef.current
-    if (!node) return
-    const dismiss = () => setHintsVisible(false)
-    node.addEventListener('pointerdown', dismiss)
-    node.addEventListener('wheel', dismiss, { passive: true })
-    return () => {
-      node.removeEventListener('pointerdown', dismiss)
-      node.removeEventListener('wheel', dismiss)
-    }
-  }, [])
+    stageRef.current?.querySelectorAll('canvas').forEach((canvas, index) => {
+      canvas.setAttribute('aria-label', comparing ? `${index === 0 ? 'Left' : 'Right'} comparison. ${CANVAS_LABEL}` : CANVAS_LABEL)
+    })
+  }, [comparing])
 
-  const showLoader = webglReady && !loadError && (!ready || active)
+  const showLoader = webglReady && !loadError && (!ready || (comparing && !rightReady) || active)
   const showError = !webglReady || loadError !== null
 
   return (
@@ -111,61 +158,92 @@ export function ProductViewer() {
       data-view={product.view}
       data-presentation={product.presentation}
       data-color={product.color}
+      data-opening={!openingComplete}
+      data-comparing={comparing}
     >
-      <header className="top-bar">
-        <div className="brand">
-          <p className="wordmark">CLAUGO</p>
-          <p className="eyebrow">Interactive Product Preview</p>
+      <div ref={viewerRef} className="viewer-shell" inert={!openingComplete ? true : undefined}>
+        <header className="top-bar">
+          <img ref={headerLogoRef} className="brand-logo" src="/brand/claugo-logo.webp" alt="CLAUGO" width={321} height={57} />
+        </header>
+
+        <div className={comparing ? "canvas-host is-comparing" : "canvas-host"}>
+          {showError ? (
+            <ViewerLoadError onRetry={webglReady ? retry : undefined} />
+          ) : (
+            (comparing ? [0, 1] : [0]).map((pane) => (
+              <div key={pane} className="compare-pane" data-pane={pane}>
+                <Canvas
+                  key={`${attempt}:${pane}`}
+                  dpr={[1, comparing ? (isMobile ? 1 : 1.5) : VIEWER.dpr[1]]}
+                  shadows="percentage"
+                  gl={{
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: 'high-performance',
+                  }}
+                  camera={{
+                    fov: VIEWER.fov,
+                    position: [0.8, 1.15, 8],
+                    near: 0.05,
+                    far: 100,
+                  }}
+                  onCreated={({ gl }) => {
+                    configureRenderer(gl)
+                    if (comparing) gl.domElement.setAttribute('aria-label', `${pane === 0 ? 'Left' : 'Right'} comparison. ${CANVAS_LABEL}`)
+                  }}
+                >
+                  <ProductScene
+                    url={modelUrl}
+                    comparison={comparing ? { rig: comparisonRig, pane } : undefined}
+                    cameraView={cameraView}
+                    rotating={rotating}
+                    onInteraction={stopRotation}
+                    colorId={pane === 0 ? product.color : rightColor}
+                    intro={viewIntro}
+                    presentation={product.presentation}
+                    isMobile={isMobile}
+                    reducedMotion={reducedMotion}
+                    resetToken={resetToken}
+                    resetKey={attempt}
+                    onReady={pane === 0 ? handleReady : handleRightReady}
+                    onError={handleError}
+                  />
+                </Canvas>
+                {comparing && !showLoader ? (
+                  <CompareColors pane={pane === 0 ? 'left' : 'right'} value={pane === 0 ? product.color : rightColor} onChange={pane === 0 ? selectColor : setRightColor} />
+                ) : null}
+              </div>
+            ))
+          )}
+          <ViewerLoader visible={showLoader} progress={active || !ready ? progress : 100} />
         </div>
-      </header>
 
-      <div className="canvas-host">
-        {showError ? (
-          <ViewerLoadError onRetry={webglReady ? retry : undefined} />
-        ) : (
-          <Canvas
-            key={attempt}
-            dpr={[VIEWER.dpr[0], VIEWER.dpr[1]]}
-            shadows="percentage"
-            gl={{
-              antialias: true,
-              alpha: true,
-              powerPreference: 'high-performance',
-            }}
-            camera={{
-              fov: VIEWER.fov,
-              position: [0.8, 1.15, 8],
-              near: 0.05,
-              far: 100,
-            }}
-            onCreated={({ gl }) => configureRenderer(gl)}
-          >
-            <ProductScene
-              url={modelUrl}
-              presentation={product.presentation}
-              isMobile={isMobile}
-              reducedMotion={reducedMotion}
-              resetToken={resetToken}
-              resetKey={attempt}
-              onReady={handleReady}
-              onError={handleError}
-            />
-          </Canvas>
+        {showError || showLoader ? null : (
+          <>
+            <ViewerCameraMenu comparing={comparing} onCompare={toggleCompare} value={cameraView} onChange={selectCamera} view={product.view} onView={selectView} />
+            {comparing ? null : <ViewerColors value={product.color} onChange={selectColor} />}
+            <ViewerFab
+              fullscreen={fullscreen}
+              fullscreenSupported={fullscreenSupported}
+              onToggleFullscreen={() => void toggleFullscreen()}
+            >
+              <button className="fab-icon" type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(-1)}><Plus size={18} /></button>
+              <button className="fab-icon" type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1)}><Minus size={18} /></button>
+              <button className="fab-icon" type="button" aria-label="Reset camera" title="Reset camera" onClick={resetCamera}><RotateCcw size={18} /></button>
+              <button className="fab-icon" type="button" aria-label="Rotate automatically" title="Rotate automatically" aria-pressed={rotating} disabled={reducedMotion} onClick={() => setRotating((value) => !value)}><Rotate3d size={18} /></button>
+            </ViewerFab>
+          </>
         )}
-        <ViewerLoader visible={showLoader} progress={active || !ready ? progress : 100} />
       </div>
-
-      <ViewerToolbar
-        isMobile={isMobile}
-        hintsVisible={hintsVisible && !showError}
-        fullscreen={fullscreen}
-        fullscreenSupported={fullscreenSupported}
-        onToggleFullscreen={() => void toggleFullscreen()}
-      />
-
-      {import.meta.env.DEV ? (
-        <ViewerDebug view={product.view} onView={selectView} onResetCamera={resetCamera} />
-      ) : null}
+      {openingComplete ? null : (
+        <ViewerOpening
+          ready={!showLoader || showError}
+          reducedMotion={reducedMotion}
+          logoTarget={headerLogoRef}
+          viewerTarget={viewerRef}
+          onComplete={completeOpening}
+        />
+      )}
     </main>
   )
 }

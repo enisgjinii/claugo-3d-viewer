@@ -5,8 +5,8 @@
 export const VIEWER = {
   fov: 28,
   dpr: [1, 2] as const,
-  desktopMargin: 0.92,
-  mobileMargin: 0.74,
+  desktopMargin: 0.98,
+  mobileMargin: 0.76,
   dampingFactor: 0.085,
   rotateSpeed: 0.72,
   zoomSpeed: 0.65,
@@ -14,7 +14,7 @@ export const VIEWER = {
   polarMax: 1.45,
   easeInMs: 900,
   exposure: 1,
-  environmentIntensity: 0.38,
+  environmentIntensity: 0.65,
   dracoDecoderPath: '/draco/',
   /** Yaw applied after centering. 0 keeps the authored forward axis. */
   modelYaw: 0,

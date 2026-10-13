@@ -31,7 +31,7 @@ export function ViewerLoader({ visible, progress }: ViewerLoaderProps) {
       inert={visible ? undefined : true}
     >
       <div className={waiting ? 'loader-panel is-waiting' : 'loader-panel'} aria-live="polite">
-        <p className="loader-mark">CLAUGO</p>
+        <img className="brand-logo" src="/brand/claugo-logo.webp" alt="" />
         <div className="loader-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Loading product">
           <span className="loader-bar" style={{ transform: `scaleX(${waiting ? 0.35 : percent / 100})` }} />
         </div>

@@ -1,36 +1,17 @@
-import { ContactShadows } from '@react-three/drei'
-import { useLayoutEffect, useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import * as THREE from 'three'
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { useMemo } from 'react'
 import { VIEWER } from '../../config/viewer.ts'
 import type { ModelFit } from '../../utils/model.ts'
 
 function LocalStudioEnvironment() {
-  const gl = useThree((state) => state.gl)
-  const scene = useThree((state) => state.scene)
-
-  useLayoutEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl)
-    const room = new RoomEnvironment()
-    const environment = pmrem.fromScene(room, 0.04).texture
-    scene.environment = environment
-    scene.environmentIntensity = VIEWER.environmentIntensity
-
-    return () => {
-      scene.environment = null
-      environment.dispose()
-      room.traverse((child) => {
-        if (!(child instanceof THREE.Mesh)) return
-        child.geometry.dispose()
-        const materials = Array.isArray(child.material) ? child.material : [child.material]
-        for (const material of materials) material.dispose()
-      })
-      pmrem.dispose()
-    }
-  }, [gl, scene])
-
-  return null
+  return (
+    <Environment resolution={256} frames={1} environmentIntensity={VIEWER.environmentIntensity}>
+      <Lightformer intensity={6} color="#fff4e7" position={[-4, 3, 5]} rotation={[0, Math.PI * 0.75, 0]} scale={[4, 6, 1]} />
+      <Lightformer intensity={4} color="#edf3ff" position={[4, 2, 3]} rotation={[0, -Math.PI * 0.75, 0]} scale={[2, 5, 1]} />
+      <Lightformer intensity={5} position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[5, 3, 1]} />
+      <Lightformer intensity={1.5} position={[0, 2, -4]} rotation={[0, 0, 0]} scale={[3, 4, 1]} />
+    </Environment>
+  )
 }
 
 interface ViewerLightingProps {
@@ -54,7 +35,7 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
       <ambientLight intensity={0.12} />
       <directionalLight
         position={keyPosition}
-        intensity={2.35}
+        intensity={1.65}
         color="#fff8f1"
         castShadow
         shadow-mapSize-width={isMobile ? 1024 : 2048}
@@ -68,18 +49,18 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
         shadow-bias={-0.00035}
         shadow-normalBias={0.035}
       />
-      <directionalLight position={[-span * 2.4, span * 1.3, span * 0.4]} intensity={0.55} color="#f4efe8" />
-      <directionalLight position={[span * 0.15, span * 1.6, -span * 2.6]} intensity={0.32} color="#ffffff" />
+      <directionalLight position={[-span * 2.4, span * 1.3, span * 0.4]} intensity={0.7} color="#f4efe8" />
+      <directionalLight position={[span * 0.15, span * 1.6, -span * 2.6]} intensity={0.65} color="#ffffff" />
       {fit ? (
         <ContactShadows
           position={[0, floorY, 0]}
-          opacity={0.28}
+          opacity={0.32}
           scale={shadowScale}
-          blur={2.4}
+          blur={1.8}
           far={shadowFar}
           resolution={isMobile ? 512 : 1024}
           color="#2a241f"
-          frames={1}
+          frames={90}
           smooth
           depthWrite={false}
         />

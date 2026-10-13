@@ -1,8 +1,9 @@
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react'
-import { useThree } from '@react-three/fiber'
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import type { ComparisonRig } from '../../utils/comparisonRig.ts'
 import { VIEWER } from '../../config/viewer.ts'
-import type { PresentationMode } from '../../types/product.ts'
+import type { CameraView, PresentationMode } from '../../types/product.ts'
 import { frameProduct, type ModelFit } from '../../utils/model.ts'
 import { ProductModel } from './ProductModel.tsx'
 import { ViewerCamera } from './ViewerCamera.tsx'
@@ -12,6 +13,12 @@ import { ViewerLighting } from './ViewerLighting.tsx'
 
 interface ProductSceneProps {
   url: string
+  comparison?: { rig: ComparisonRig; pane: number }
+  cameraView: CameraView
+  rotating: boolean
+  onInteraction: () => void
+  colorId: string
+  intro: boolean
   presentation: PresentationMode
   isMobile: boolean
   reducedMotion: boolean
@@ -23,6 +30,12 @@ interface ProductSceneProps {
 
 export function ProductScene({
   url,
+  comparison,
+  cameraView,
+  rotating,
+  onInteraction,
+  colorId,
+  intro,
   presentation,
   isMobile,
   reducedMotion,
@@ -40,7 +53,14 @@ export function ProductScene({
   }
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const onInteractRef = useRef<(() => void) | null>(null)
-  const margin = isMobile ? VIEWER.mobileMargin : VIEWER.desktopMargin
+  const rig = comparison?.rig
+  const pane = comparison?.pane ?? 0
+  useLayoutEffect(() => {
+    if (!rig) return
+    return rig.register(pane, { controls: controlsRef, interrupt: onInteractRef })
+  }, [pane, rig])
+  useFrame(() => rig?.sync(pane))
+  const margin = rig ? (isMobile ? 1.12 : 0.98) : isMobile ? VIEWER.mobileMargin : VIEWER.desktopMargin
 
   const handleFit = useCallback(
     (next: ModelFit) => {
@@ -55,18 +75,24 @@ export function ProductScene({
     return frameProduct(fit, size.width / size.height, presentation, {
       margin,
       fov: VIEWER.fov,
+      cameraView,
     })
-  }, [fit, margin, presentation, size.height, size.width])
+  }, [cameraView, fit, margin, presentation, size.height, size.width])
 
   return (
     <>
-      <ViewerLighting fit={fit} isMobile={isMobile} />
+      <ViewerLighting key={url} fit={fit} isMobile={isMobile} />
       <ViewerErrorBoundary key={resetKey} onError={onError}>
         <Suspense fallback={null}>
-          <ProductModel key={url} url={url} onFit={handleFit} />
+          <ProductModel key={url} url={url} colorId={colorId} intro={intro} reducedMotion={reducedMotion} onFit={handleFit} />
         </Suspense>
       </ViewerErrorBoundary>
       <ViewerControls
+        rotating={rotating && (!rig || rig.isLeader(pane))}
+        onInteraction={() => {
+          rig?.interact(pane, !reducedMotion)
+          onInteraction()
+        }}
         pose={pose}
         reducedMotion={reducedMotion}
         controlsRef={controlsRef}

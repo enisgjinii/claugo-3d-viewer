@@ -26,15 +26,19 @@ export const CLAUGO_PRODUCT = {
   defaultPresentation: 'default' satisfies PresentationMode,
   colors: [
     {
-      id: 'authored',
-      label: 'Authored material',
+      id: 'ink',
+      label: 'Ink',
+      swatch: '#14181e',
+    },
+    {
+      id: 'cognac',
+      label: 'Cognac',
+      swatch: '#874829',
     },
   ] satisfies readonly ProductColor[],
-  // TODO: Insert the second real colour variant here when a material, texture
-  // set, or alternate GLB is supplied. Do not invent a placeholder swatch.
 } as const
 
 export function modelUrlForView(view: ProductView): string {
-  if (import.meta.env.DEV && view === 'closed') return CLAUGO_PRODUCT.models.closed
+  if (view === 'closed') return CLAUGO_PRODUCT.models.closed
   return CLAUGO_PRODUCT.models.open
 }

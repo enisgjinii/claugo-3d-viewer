@@ -6,13 +6,15 @@ import { VIEWER } from '../../config/viewer.ts'
 import type { CameraPose } from '../../utils/model.ts'
 
 interface ViewerControlsProps {
+  rotating: boolean
+  onInteraction: () => void
   pose: CameraPose | null
   reducedMotion: boolean
   controlsRef: RefObject<OrbitControlsImpl | null>
   onInteractRef: RefObject<(() => void) | null>
 }
 
-export function ViewerControls({ pose, reducedMotion, controlsRef, onInteractRef }: ViewerControlsProps) {
+export function ViewerControls({ pose, rotating, onInteraction, reducedMotion, controlsRef, onInteractRef }: ViewerControlsProps) {
   useLayoutEffect(() => {
     const controls = controlsRef.current
     if (!controls || !pose) return
@@ -23,11 +25,11 @@ export function ViewerControls({ pose, reducedMotion, controlsRef, onInteractRef
     controls.minPolarAngle = pose.minPolarAngle
     controls.maxPolarAngle = pose.maxPolarAngle
     controls.enablePan = false
-    controls.autoRotate = false
+    controls.autoRotate = rotating && !reducedMotion
     controls.rotateSpeed = VIEWER.rotateSpeed
     controls.zoomSpeed = VIEWER.zoomSpeed
     controls.update()
-  }, [controlsRef, pose, reducedMotion])
+  }, [controlsRef, pose, reducedMotion, rotating])
 
   if (!pose) return null
 
@@ -46,7 +48,8 @@ export function ViewerControls({ pose, reducedMotion, controlsRef, onInteractRef
       maxPolarAngle={pose.maxPolarAngle}
       minAzimuthAngle={-Infinity}
       maxAzimuthAngle={Infinity}
-      autoRotate={false}
+      autoRotate={rotating && !reducedMotion}
+      autoRotateSpeed={0.55}
       enableZoom
       zoomToCursor={false}
       touches={{
@@ -55,6 +58,7 @@ export function ViewerControls({ pose, reducedMotion, controlsRef, onInteractRef
       }}
       onStart={() => {
         onInteractRef.current?.()
+        onInteraction()
       }}
     />
   )

@@ -8,6 +8,8 @@ import type { CameraPose } from '../../utils/model.ts'
 interface EaseState {
   from: THREE.Vector3
   to: THREE.Vector3
+  fromTarget: THREE.Vector3
+  toTarget: THREE.Vector3
   start: number
 }
 
@@ -28,15 +30,18 @@ export function ViewerCamera({ pose, subjectKey, resetToken, reducedMotion, cont
   const camera = useThree((state) => state.camera)
   const ease = useRef<EaseState | null>(null)
   const posePending = useRef(true)
+  const initialized = useRef(false)
 
   useLayoutEffect(() => {
     onInteractRef.current = () => {
       ease.current = null
+      const controls = controlsRef.current
+      if (controls) controls.enableDamping = !reducedMotion
     }
     return () => {
       onInteractRef.current = null
     }
-  }, [onInteractRef])
+  }, [controlsRef, onInteractRef, reducedMotion])
 
   useLayoutEffect(() => {
     posePending.current = true
@@ -55,16 +60,19 @@ export function ViewerCamera({ pose, subjectKey, resetToken, reducedMotion, cont
       camera.updateProjectionMatrix()
       controls.enableDamping = false
       const destination = pose.position
-      const from = reducedMotion
+      const previousTarget = controls.target.clone()
+      const from = initialized.current && !reducedMotion ? camera.position.clone() : reducedMotion
         ? destination
         : pose.target.clone().add(destination.clone().sub(pose.target).multiplyScalar(1.06))
-      controls.target.copy(pose.target)
+      const fromTarget = initialized.current && !reducedMotion ? previousTarget : pose.target.clone()
+      controls.target.copy(fromTarget)
       camera.position.copy(from)
       controls.update()
-      controls.target.copy(pose.target)
-      camera.position.copy(from)
-      controls.update()
-      ease.current = reducedMotion ? null : { from: from.clone(), to: destination.clone(), start: performance.now() }
+      initialized.current = true
+      ease.current = reducedMotion ? null : {
+        from: from.clone(), to: destination.clone(),
+        fromTarget, toTarget: pose.target.clone(), start: performance.now(),
+      }
       if (reducedMotion) controls.enableDamping = false
       return
     }
@@ -75,7 +83,7 @@ export function ViewerCamera({ pose, subjectKey, resetToken, reducedMotion, cont
     const t = Math.min(1, (performance.now() - current.start) / VIEWER.easeInMs)
     const eased = 1 - (1 - t) ** 3
     camera.position.lerpVectors(current.from, current.to, eased)
-    controls.target.copy(pose?.target ?? controls.target)
+    controls.target.lerpVectors(current.fromTarget, current.toTarget, eased)
     controls.update()
     if (t >= 1) {
       ease.current = null

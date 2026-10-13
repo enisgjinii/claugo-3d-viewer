@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import type { PresentationMode } from '../types/product.ts'
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { CameraView, PresentationMode } from '../types/product.ts'
 import { VIEWER } from '../config/viewer.ts'
 
 export interface ModelFit {
@@ -26,6 +27,7 @@ export interface CameraPose {
 export interface FrameOptions {
   margin: number
   fov: number
+  cameraView?: CameraView
 }
 
 const COLOR_MAPS = ['map', 'emissiveMap'] as const
@@ -90,14 +92,22 @@ function editorialAim(presentation: PresentationMode): { phi: number; theta: num
  */
 export function frameProduct(fit: ModelFit, aspect: number, presentation: PresentationMode, options: FrameOptions): CameraPose {
   const safeAspect = Math.max(aspect, 0.2)
-  const { phi, theta, targetLift } = editorialAim(presentation)
+  const views = {
+    hero: editorialAim(presentation),
+    front: { phi: 1.35, theta: 0, targetLift: 0 },
+    side: { phi: 1.25, theta: Math.PI / 2, targetLift: 0 },
+    interior: { phi: 0.38, theta: 0.35, targetLift: -0.08 },
+    detail: { phi: 1.4, theta: 0.12, targetLift: -0.08 },
+  }
+  const { phi, theta, targetLift } = views[options.cameraView ?? 'hero']
   const fov = options.fov
   const vFov = THREE.MathUtils.degToRad(fov)
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * safeAspect)
   // Sphere fit stays inside the frame at a three-quarter angle. An axis-aligned
   // face fit clips the near corner of the tote.
   const limitingFov = Math.min(vFov, hFov)
-  const distance = (fit.radius * options.margin) / Math.sin(limitingFov / 2)
+  const zoom = options.cameraView === 'detail' ? 0.48 : options.cameraView === 'interior' ? 0.78 : 1
+  const distance = (fit.radius * options.margin * zoom) / Math.sin(limitingFov / 2)
   const target = new THREE.Vector3(0, fit.size.y * targetLift, 0)
   const offset = new THREE.Vector3(
     distance * Math.sin(phi) * Math.sin(theta),
@@ -123,6 +133,9 @@ function applyTextureColorSpace(texture: THREE.Texture | null, colorSpace: THREE
   if (!texture) return
   texture.colorSpace = colorSpace
   texture.anisotropy = anisotropy
+  texture.magFilter = THREE.LinearFilter
+  texture.minFilter = THREE.LinearMipmapLinearFilter
+  texture.generateMipmaps = true
   texture.needsUpdate = true
 }
 
@@ -141,10 +154,40 @@ export function prepareGltfMaterials(root: THREE.Object3D, anisotropy: number): 
       for (const key of COLOR_MAPS) applyTextureColorSpace(material[key], THREE.SRGBColorSpace, anisotropy)
       for (const key of LINEAR_MAPS) applyTextureColorSpace(material[key], THREE.NoColorSpace, anisotropy)
       if (material instanceof THREE.MeshPhysicalMaterial) {
+        // The open atlas exports a factor of 2, producing clipped plastic-like
+        // highlights. Keep authored maps, with an energy-conserving specular tint.
+        material.specularColor.setRGB(
+          THREE.MathUtils.clamp(material.specularColor.r, 0, 1),
+          THREE.MathUtils.clamp(material.specularColor.g, 0, 1),
+          THREE.MathUtils.clamp(material.specularColor.b, 0, 1),
+        )
         applyTextureColorSpace(material.specularIntensityMap, THREE.NoColorSpace, anisotropy)
         applyTextureColorSpace(material.specularColorMap, THREE.SRGBColorSpace, anisotropy)
       }
       material.needsUpdate = true
     }
   })
+}
+
+/** Share immutable geometry/maps, but keep each viewer material independent. */
+export function cloneProductScene(source: THREE.Object3D): THREE.Object3D {
+  const copy = clone(source)
+  const copies = new Map<THREE.Material, THREE.Material>()
+  copy.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return
+    const copyMaterial = (source: THREE.Material) => {
+      const cached = copies.get(source)
+      if (cached) return cached
+      const next = source.clone()
+      if (source instanceof THREE.MeshStandardMaterial && next instanceof THREE.MeshStandardMaterial) {
+        const original = source.userData.originalMap instanceof THREE.Texture ? source.userData.originalMap : source.map
+        next.map = original
+        next.userData = { ...source.userData, originalMap: original }
+      }
+      copies.set(source, next)
+      return next
+    }
+    child.material = Array.isArray(child.material) ? child.material.map(copyMaterial) : copyMaterial(child.material)
+  })
+  return copy
 }

@@ -14,6 +14,8 @@ export type PresentationMode =
 export interface ProductColor {
   id: string
   label: string
+  /** Solid swatch shown in the picker. */
+  swatch: string
 }
 
 export interface ProductState {
@@ -22,3 +24,5 @@ export interface ProductState {
   organizerVisible: boolean
   presentation: PresentationMode
 }
+
+export type CameraView = 'hero' | 'front' | 'side' | 'interior' | 'detail'
