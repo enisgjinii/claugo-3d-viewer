@@ -60,7 +60,7 @@ export function ProductScene({
     return rig.register(pane, { controls: controlsRef, interrupt: onInteractRef })
   }, [pane, rig])
   useFrame(() => rig?.sync(pane))
-  const margin = rig ? (isMobile ? 1.12 : 0.98) : isMobile ? VIEWER.mobileMargin : VIEWER.desktopMargin
+  const margin = rig ? (isMobile ? 1.3 : 0.98) : isMobile ? VIEWER.mobileMargin : VIEWER.desktopMargin
 
   const handleFit = useCallback(
     (next: ModelFit) => {

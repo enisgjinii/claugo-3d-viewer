@@ -7,7 +7,6 @@ import { VIEWER } from '../../config/viewer.ts'
 import { useResponsiveViewer } from '../../hooks/useResponsiveViewer.ts'
 import type { CameraView, ProductState, ProductView } from '../../types/product.ts'
 import { ProductScene } from './ProductScene.tsx'
-import { CompareColors } from './CompareColors.tsx'
 import { createComparisonRig } from '../../utils/comparisonRig.ts'
 import { ViewerColors } from './ViewerColors.tsx'
 import { RotateCcw, Rotate3d, Plus, Minus } from 'lucide-react'
@@ -209,9 +208,7 @@ export function ProductViewer() {
                     onError={handleError}
                   />
                 </Canvas>
-                {comparing && !showLoader ? (
-                  <CompareColors pane={pane === 0 ? 'left' : 'right'} value={pane === 0 ? product.color : rightColor} onChange={pane === 0 ? selectColor : setRightColor} />
-                ) : null}
+
               </div>
             ))
           )}
@@ -227,10 +224,10 @@ export function ProductViewer() {
               fullscreenSupported={fullscreenSupported}
               onToggleFullscreen={() => void toggleFullscreen()}
             >
-              <button className="fab-icon" type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(-1)}><Plus size={18} /></button>
-              <button className="fab-icon" type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1)}><Minus size={18} /></button>
+              <button className="fab-icon tool-zoom" type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(-1)}><Plus size={18} /></button>
+              <button className="fab-icon tool-zoom" type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1)}><Minus size={18} /></button>
               <button className="fab-icon" type="button" aria-label="Reset camera" title="Reset camera" onClick={resetCamera}><RotateCcw size={18} /></button>
-              <button className="fab-icon" type="button" aria-label="Rotate automatically" title="Rotate automatically" aria-pressed={rotating} disabled={reducedMotion} onClick={() => setRotating((value) => !value)}><Rotate3d size={18} /></button>
+              <button className="fab-icon tool-rotate" type="button" aria-label="Rotate automatically" title="Rotate automatically" aria-pressed={rotating} disabled={reducedMotion} onClick={() => setRotating((value) => !value)}><Rotate3d size={18} /></button>
             </ViewerFab>
           </>
         )}
