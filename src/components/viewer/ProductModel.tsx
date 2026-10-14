@@ -6,6 +6,7 @@ import { useThree } from '@react-three/fiber'
 import { CLAUGO_PRODUCT } from '../../config/product.ts'
 import { VIEWER } from '../../config/viewer.ts'
 import { createFabricColorWipe } from '../../utils/fabricColorWipe.ts'
+import { leaseSceneTextures } from '../../utils/textureLease.ts'
 import { cloneProductScene, measureObject, prepareGltfMaterials, type ModelFit } from '../../utils/model.ts'
 
 useGLTF.setDecoderPath(VIEWER.dracoDecoderPath)
@@ -19,31 +20,37 @@ interface ProductModelProps {
   onFit: (fit: ModelFit) => void
 }
 
-function settleModel(group: THREE.Group, fromYaw: number, fromScale: number, reducedMotion: boolean): void {
+function settleModel(group: THREE.Group, fromYaw: number, fromScale: number, reducedMotion: boolean, invalidate: () => void): void {
   gsap.killTweensOf(group.rotation)
   gsap.killTweensOf(group.scale)
   if (reducedMotion) {
     group.rotation.y = VIEWER.modelYaw
     group.scale.set(1, 1, 1)
+    invalidate()
     return
   }
   group.rotation.y = fromYaw
   group.scale.setScalar(fromScale)
-  gsap.to(group.rotation, { y: VIEWER.modelYaw, duration: 1.15, ease: 'power3.out' })
-  gsap.to(group.scale, { x: 1, y: 1, z: 1, duration: 1.15, ease: 'power3.out' })
+  gsap.to(group.rotation, { y: VIEWER.modelYaw, duration: 1.15, ease: 'power3.out', onUpdate: invalidate })
+  gsap.to(group.scale, { x: 1, y: 1, z: 1, duration: 1.15, ease: 'power3.out', onUpdate: invalidate })
 }
 
 export function ProductModel({ url, colorId, intro, reducedMotion, onFit }: ProductModelProps) {
   const gltf = useGLTF(url, VIEWER.dracoDecoderPath, false)
   const scene = useMemo(() => cloneProductScene(gltf.scene), [gltf.scene])
-  useEffect(() => () => {
-    const materials = new Set<THREE.Material>()
-    scene.traverse((child) => {
-      if (!(child instanceof THREE.Mesh)) return
-      for (const material of Array.isArray(child.material) ? child.material : [child.material]) materials.add(material)
-    })
-    materials.forEach((material) => material.dispose())
+  useEffect(() => {
+    const releaseTextures = leaseSceneTextures(scene)
+    return () => {
+      const materials = new Set<THREE.Material>()
+      scene.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return
+        for (const material of Array.isArray(child.material) ? child.material : [child.material]) materials.add(material)
+      })
+      materials.forEach((material) => material.dispose())
+      releaseTextures()
+    }
   }, [scene])
+  const invalidate = useThree((state) => state.invalidate)
   const gl = useThree((state) => state.gl)
   const groupRef = useRef<THREE.Group>(null)
   const colorWipe = useRef<ReturnType<typeof createFabricColorWipe> | null>(null)
@@ -57,7 +64,7 @@ export function ProductModel({ url, colorId, intro, reducedMotion, onFit }: Prod
   useLayoutEffect(() => {
     const group = groupRef.current
     if (!group) return
-    if (intro) settleModel(group, VIEWER.modelYaw - 0.72, 0.9, reducedMotion)
+    if (intro) settleModel(group, VIEWER.modelYaw - 0.72, 0.9, reducedMotion, invalidate)
     else {
       group.rotation.y = VIEWER.modelYaw
       group.scale.set(1, 1, 1)
@@ -66,17 +73,17 @@ export function ProductModel({ url, colorId, intro, reducedMotion, onFit }: Prod
       gsap.killTweensOf(group.rotation)
       gsap.killTweensOf(group.scale)
     }
-  }, [intro, reducedMotion])
+  }, [intro, invalidate, reducedMotion])
 
   useLayoutEffect(() => {
-    const wipe = createFabricColorWipe(scene, fit.size.y)
+    const wipe = createFabricColorWipe(scene, fit.size.y, invalidate)
     colorWipe.current = wipe
     colorInitialized.current = false
     return () => {
       wipe.dispose()
       colorWipe.current = null
     }
-  }, [fit.size.y, scene])
+  }, [fit.size.y, invalidate, scene])
 
   useLayoutEffect(() => {
     colorWipe.current?.setColor(colorId, colorInitialized.current && !reducedMotion)

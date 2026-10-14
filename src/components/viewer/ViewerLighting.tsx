@@ -1,7 +1,17 @@
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import { VIEWER } from '../../config/viewer.ts'
 import type { ModelFit } from '../../utils/model.ts'
+
+function ShadowWarmup() {
+  const remaining = useRef(90)
+  const invalidate = useThree((state) => state.invalidate)
+  useFrame(() => {
+    if (remaining.current-- > 0) invalidate()
+  })
+  return null
+}
 
 function LocalStudioEnvironment() {
   return (
@@ -52,6 +62,8 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
       <directionalLight position={[-span * 2.4, span * 1.3, span * 0.4]} intensity={0.7} color="#f4efe8" />
       <directionalLight position={[span * 0.15, span * 1.6, -span * 2.6]} intensity={0.65} color="#ffffff" />
       {fit ? (
+        <>
+        <ShadowWarmup />
         <ContactShadows
           position={[0, floorY, 0]}
           opacity={0.32}
@@ -64,6 +76,7 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
           smooth
           depthWrite={false}
         />
+        </>
       ) : null}
     </>
   )

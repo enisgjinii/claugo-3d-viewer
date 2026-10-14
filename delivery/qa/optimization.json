@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Qanta_Hapur",
+    "before": 4336632,
+    "after": 1899152,
+    "reductionPercent": 56.21,
+    "originalSha256": "299419b5160f80784301a38cd1e8832a1ed16b0ca825524d921f3b27235ff2f2",
+    "optimizedSha256": "893842f5bebd0c8d52ceaab57c5ff182d368baeecfdb80f71c6a755ab5a8ef81",
+    "pixels": "identical RGBA",
+    "geometry": "identical original compressed buffers",
+    "resolution": "unchanged 4096x4096"
+  },
+  {
+    "name": "Qanta_Claugo",
+    "before": 29271996,
+    "after": 16866484,
+    "reductionPercent": 42.38,
+    "originalSha256": "9a9c0ee8b10a16afc36be5d6919c65535ec57916d151df6efc71091e60e01044",
+    "optimizedSha256": "6a97508cd8888133e8bb061fac7285a4371bb9b3adcd3b5fa005a6b658814b63",
+    "pixels": "identical RGBA",
+    "geometry": "identical original compressed buffers",
+    "resolution": "unchanged 4096x4096"
+  }
+]

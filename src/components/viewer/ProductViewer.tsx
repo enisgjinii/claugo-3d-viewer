@@ -5,8 +5,10 @@ import * as THREE from 'three'
 import { CLAUGO_PRODUCT, modelUrlForView } from '../../config/product.ts'
 import { VIEWER } from '../../config/viewer.ts'
 import { useResponsiveViewer } from '../../hooks/useResponsiveViewer.ts'
+import { useViewerClearance } from '../../hooks/useViewerClearance.ts'
 import type { CameraView, ProductState, ProductView } from '../../types/product.ts'
 import { ProductScene } from './ProductScene.tsx'
+import { initialProduct } from '../../utils/initialProduct.ts'
 import { createComparisonRig } from '../../utils/comparisonRig.ts'
 import { ViewerColors } from './ViewerColors.tsx'
 import { RotateCcw, Rotate3d, Plus, Minus } from 'lucide-react'
@@ -47,12 +49,7 @@ export function ProductViewer() {
   const completeOpening = useCallback(() => setOpeningComplete(true), [])
   const { isMobile, reducedMotion } = useResponsiveViewer()
   const [webglReady] = useState(supportsWebGL)
-  const [product, setProduct] = useState<ProductState>({
-    view: CLAUGO_PRODUCT.defaultView,
-    color: CLAUGO_PRODUCT.colors[0]?.id ?? 'authored',
-    organizerVisible: false,
-    presentation: CLAUGO_PRODUCT.defaultPresentation,
-  })
+  const [product, setProduct] = useState<ProductState>(() => initialProduct(window.location.search))
   const [comparing, setComparing] = useState(false)
   const [rightColor, setRightColor] = useState<string>(CLAUGO_PRODUCT.colors[1].id)
   const [rightReady, setRightReady] = useState(false)
@@ -66,6 +63,8 @@ export function ProductViewer() {
   const [resetToken, setResetToken] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
   const [viewIntro, setViewIntro] = useState(false)
+  const [cameraMenuOpen, setCameraMenuOpen] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const fullscreenSupported = typeof document !== 'undefined' && document.fullscreenEnabled
   const { progress, active } = useProgress()
   const modelUrl = modelUrlForView(product.view)
@@ -79,6 +78,7 @@ export function ProductViewer() {
     setResetToken((token) => token + 1)
   }, [])
   const toggleCompare = () => {
+    setToolsOpen(false)
     setComparing((value) => !value)
     setRightReady(false)
     setRightColor(CLAUGO_PRODUCT.colors.find((color) => color.id !== product.color)?.id ?? CLAUGO_PRODUCT.colors[0].id)
@@ -149,6 +149,8 @@ export function ProductViewer() {
 
   const showLoader = webglReady && !loadError && (!ready || (comparing && !rightReady) || active)
   const showError = !webglReady || loadError !== null
+  const clearance = useViewerClearance(stageRef, isMobile && !showLoader && !showError,
+    `${cameraMenuOpen}:${toolsOpen}:${comparing}:${openingComplete}:${showLoader}`)
 
   return (
     <main
@@ -175,6 +177,7 @@ export function ProductViewer() {
                   key={`${attempt}:${pane}`}
                   dpr={[1, comparing ? (isMobile ? 1 : 1.5) : VIEWER.dpr[1]]}
                   shadows="percentage"
+                  frameloop="demand"
                   gl={{
                     antialias: true,
                     alpha: true,
@@ -194,6 +197,7 @@ export function ProductViewer() {
                   <ProductScene
                     url={modelUrl}
                     comparison={comparing ? { rig: comparisonRig, pane } : undefined}
+                    clearance={clearance}
                     cameraView={cameraView}
                     rotating={rotating}
                     onInteraction={stopRotation}
@@ -217,17 +221,22 @@ export function ProductViewer() {
 
         {showError || showLoader ? null : (
           <>
-            <ViewerCameraMenu comparing={comparing} onCompare={toggleCompare} value={cameraView} onChange={selectCamera} view={product.view} onView={selectView} />
+            <ViewerCameraMenu comparing={comparing} onCompare={toggleCompare} value={cameraView} onChange={selectCamera} view={product.view} onView={selectView} onExpandedChange={setCameraMenuOpen} />
             {comparing ? null : <ViewerColors value={product.color} onChange={selectColor} />}
             <ViewerFab
               fullscreen={fullscreen}
               fullscreenSupported={fullscreenSupported}
               onToggleFullscreen={() => void toggleFullscreen()}
+              expanded={toolsOpen}
+              onExpandedChange={setToolsOpen}
+              comparing={comparing}
             >
+              <div className="tools-extra" role="group" aria-label="Zoom and rotation">
               <button className="fab-icon tool-zoom" type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(-1)}><Plus size={18} /></button>
               <button className="fab-icon tool-zoom" type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1)}><Minus size={18} /></button>
-              <button className="fab-icon" type="button" aria-label="Reset camera" title="Reset camera" onClick={resetCamera}><RotateCcw size={18} /></button>
               <button className="fab-icon tool-rotate" type="button" aria-label="Rotate automatically" title="Rotate automatically" aria-pressed={rotating} disabled={reducedMotion} onClick={() => setRotating((value) => !value)}><Rotate3d size={18} /></button>
+              </div>
+              <button className="fab-icon" type="button" aria-label="Reset camera" title="Reset camera" onClick={resetCamera}><RotateCcw size={18} /></button>
             </ViewerFab>
           </>
         )}

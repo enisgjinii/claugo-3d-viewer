@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local delivery archive and duplicate package assets
+delivery/package/
+delivery/*.zip
+delivery/qa/*.png
+.vercel/
+.env
+.env.*
+!.env.example

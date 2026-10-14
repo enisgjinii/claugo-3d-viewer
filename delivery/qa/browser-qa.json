@@ -1,0 +1,340 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34"
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5"
+    }
+  ],
+  "tests": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 900,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 1280,
+      "height": 800,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "height": 768,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "height": 1024,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 430,
+      "height": 932,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "CDP touch pinch executed",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "height": 667,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "BODY"
+    },
+    {
+      "engine": "chromium",
+      "test": "reduced motion and query allowlist",
+      "result": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 900,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "CANVAS"
+    },
+    {
+      "engine": "webkit",
+      "width": 1280,
+      "height": 800,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "CANVAS"
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "height": 768,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "CANVAS"
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "height": 1024,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "not tested",
+      "fullscreen": "entered",
+      "focus": "CANVAS"
+    },
+    {
+      "engine": "webkit",
+      "width": 430,
+      "height": 932,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "WebKit multi-touch automation unavailable; touch tap and zoom event checked, physical pinch pending",
+      "fullscreen": "unsupported",
+      "focus": "BUTTON"
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "WebKit multi-touch automation unavailable; touch tap and zoom event checked, physical pinch pending",
+      "fullscreen": "unsupported",
+      "focus": "BUTTON"
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "height": 667,
+      "result": "PASS",
+      "idleDraws": 0,
+      "pinch": "WebKit multi-touch automation unavailable; touch tap and zoom event checked, physical pinch pending",
+      "fullscreen": "unsupported",
+      "focus": "BUTTON"
+    },
+    {
+      "engine": "webkit",
+      "test": "reduced motion and query allowlist",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Google Chrome is not installed; Chromium (Chrome engine) and Playwright WebKit are tested.",
+    "Mobile touch is emulated; physical iPhone/Android GPU and gesture behavior require device acceptance."
+  ],
+  "errors": [],
+  "warnings": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "[.WebGL-0x134004c9000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "[.WebGL-0x134004c9000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "[.WebGL-0x134004c9000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "[.WebGL-0x134004c9000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 1280,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 1280,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 430,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 430,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1280,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1280,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 430,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 430,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "warning": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    }
+  ],
+  "testHarnessCorrections": [
+    "Mobile WebKit wheel uses a zoom event; 100dvh can round by 0.016 CSS px, so full-viewport bounds allow <1 CSS px. Completed cases retained; failed/remaining cases rerun."
+  ]
+}

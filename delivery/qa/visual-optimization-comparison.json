@@ -1,0 +1,36 @@
+[
+  {
+    "view": "open",
+    "size": [
+      1440,
+      900
+    ],
+    "meanAbsoluteChannelDifference": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "maximumChannelDifference": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "view": "closed",
+    "size": [
+      1440,
+      900
+    ],
+    "meanAbsoluteChannelDifference": [
+      0.059006172839506175,
+      0.05884953703703704,
+      0.06350077160493828
+    ],
+    "maximumChannelDifference": [
+      13,
+      13,
+      14
+    ]
+  }
+]

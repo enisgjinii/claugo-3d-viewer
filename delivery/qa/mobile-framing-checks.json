@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "method": "Actual GLB accessor bounds transformed through authored node transforms; projected bounding corners must stay inside clear top/bottom regions for open and closed tote",
+  "checks": 288,
+  "states": [
+    "default toolbar",
+    "camera menu expanded",
+    "More tools expanded"
+  ],
+  "output": "PASS 288 projected model-bound corners clear mobile controls, open camera panels and More tools"
+}

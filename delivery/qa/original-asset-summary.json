@@ -1,0 +1,49 @@
+{
+  "Qanta_Hapur.glb": {
+    "bytes": 4336632,
+    "images": [
+      {
+        "name": "qanta_diffuse",
+        "bytes": 3210714,
+        "pngDepth": 8
+      },
+      {
+        "name": "qanta_metalness-qanta_roughness",
+        "bytes": 1074410,
+        "pngDepth": 8
+      }
+    ],
+    "nodes": [
+      "Qanta_New"
+    ],
+    "meshes": [
+      "Mesh.008"
+    ]
+  },
+  "Qanta_Claugo.glb": {
+    "bytes": 29271996,
+    "images": [
+      {
+        "name": "qanta_normal",
+        "bytes": 24966800,
+        "pngDepth": 8
+      },
+      {
+        "name": "qanta_diffuse",
+        "bytes": 3210714,
+        "pngDepth": 8
+      },
+      {
+        "name": "qanta_metalness-qanta_roughness",
+        "bytes": 1074344,
+        "pngDepth": 8
+      }
+    ],
+    "nodes": [
+      "group3_sweep3"
+    ],
+    "meshes": [
+      "Mesh"
+    ]
+  }
+}

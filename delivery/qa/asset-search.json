@@ -1,0 +1,57 @@
+{
+  "searched": [
+    "repository",
+    "project parent/Desktop",
+    "Downloads",
+    "Documents"
+  ],
+  "found": {
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/textures/claugo/original/qanta_metalness.png": {
+      "bytes": 279949
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/textures/claugo/original/qanta_normal.png": {
+      "bytes": 24966800
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/textures/claugo/original/qanta_roughness.png": {
+      "bytes": 1028656
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/textures/claugo/original/qanta_diffuse.png": {
+      "bytes": 3210714
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/brand/claugo-logo.webp": {
+      "bytes": 2918
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/models/claugo/original/Qanta_Hapur.glb": {
+      "bytes": 4336632
+    },
+    "/Users/enisgjini/Desktop/claugo-3d-viewer/public/models/claugo/original/Qanta_Claugo.glb": {
+      "bytes": 29271996
+    },
+    "/Users/enisgjini/Downloads/Qanta_Hapur.glb": {
+      "bytes": 4336632
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/qanta_metalness.png": {
+      "bytes": 279949
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/qanta_normal.png": {
+      "bytes": 24966800
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/Qanta_Claugo.glb": {
+      "bytes": 29271996
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/qanta_roughness.png": {
+      "bytes": 1028656
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/qanta_diffuse.png": {
+      "bytes": 3210714
+    },
+    "/Users/enisgjini/Documents/transfer-01a10329/Qanta_Claugo.fbx": {
+      "bytes": 141020
+    }
+  },
+  "missing": [
+    "separate CLAUGO organizer 3D model",
+    "CLAUGO Blender project",
+    "client-supplied second-color texture/reference"
+  ]
+}

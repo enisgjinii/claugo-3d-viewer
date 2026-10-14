@@ -2,13 +2,13 @@ import type { PresentationMode, ProductColor, ProductView } from '../types/produ
 
 /**
  * Single source for product paths and variant metadata.
- * Runtime loads the original GLBs. Nothing in `original/` is rewritten.
+ * Runtime loads validated lossless texture-optimized copies. Originals are untouched.
  */
 export const CLAUGO_PRODUCT = {
   name: 'CLAUGO Tote',
   models: {
-    open: '/models/claugo/original/Qanta_Hapur.glb',
-    closed: '/models/claugo/original/Qanta_Claugo.glb',
+    open: '/models/claugo/optimized/Qanta_Hapur.glb',
+    closed: '/models/claugo/optimized/Qanta_Claugo.glb',
   },
   /**
    * External maps staged for a future correction pass.

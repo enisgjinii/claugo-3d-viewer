@@ -26,6 +26,7 @@ interface ProductSceneProps {
   resetKey: number
   onReady: () => void
   onError: (error: Error) => void
+  clearance: { top: number; bottom: number; height: number }
 }
 
 export function ProductScene({
@@ -43,6 +44,7 @@ export function ProductScene({
   resetKey,
   onReady,
   onError,
+  clearance,
 }: ProductSceneProps) {
   const size = useThree((state) => state.size)
   const [fit, setFit] = useState<ModelFit | null>(null)
@@ -60,7 +62,11 @@ export function ProductScene({
     return rig.register(pane, { controls: controlsRef, interrupt: onInteractRef })
   }, [pane, rig])
   useFrame(() => rig?.sync(pane))
-  const margin = rig ? (isMobile ? 1.3 : 0.98) : isMobile ? VIEWER.mobileMargin : VIEWER.desktopMargin
+  const stacked = Boolean(rig && isMobile && clearance.height >= 521)
+  const topInset = isMobile ? (stacked && pane === 1 ? 16 : clearance.top) : 0
+  const bottomInset = isMobile ? (stacked && pane === 0 ? 16 : clearance.bottom) : 0
+  const usableHeight = Math.max(size.height - topInset - bottomInset, 80)
+  const margin = isMobile ? VIEWER.mobileMargin : rig ? 0.98 : VIEWER.desktopMargin
 
   const handleFit = useCallback(
     (next: ModelFit) => {
@@ -72,12 +78,12 @@ export function ProductScene({
 
   const pose = useMemo(() => {
     if (!fit || size.width < 2 || size.height < 2) return null
-    return frameProduct(fit, size.width / size.height, presentation, {
+    return frameProduct(fit, size.width / usableHeight, presentation, {
       margin,
       fov: VIEWER.fov,
       cameraView,
     })
-  }, [cameraView, fit, margin, presentation, size.height, size.width])
+  }, [cameraView, fit, margin, presentation, usableHeight, size.height, size.width])
 
   return (
     <>
@@ -100,7 +106,9 @@ export function ProductScene({
       />
       <ViewerCamera
         pose={pose}
-        subjectKey={url}
+        subjectKey={`${url}:${cameraView}:${presentation}`}
+        topInset={topInset}
+        bottomInset={bottomInset}
         resetToken={resetToken}
         reducedMotion={reducedMotion}
         controlsRef={controlsRef}

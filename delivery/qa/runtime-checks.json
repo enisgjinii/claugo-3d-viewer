@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "node": "v26.4.0",
+  "tests": [
+    "query allowlist",
+    "shared texture ownership and idempotent cleanup",
+    "comparison material isolation",
+    "right-pane camera synchronization"
+  ],
+  "output": "PASS query allowlist, shared texture leases, comparison material isolation and camera synchronization"
+}

@@ -1,9 +1,10 @@
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { fabricMapFor } from './fabricColor.ts'
+import { leaseTexture } from './textureLease.ts'
 
 /** GPU texture blend in model height, independent of the atlas UV layout. */
-export function createFabricColorWipe(root: THREE.Object3D, height: number) {
+export function createFabricColorWipe(root: THREE.Object3D, height: number, invalidate: () => void = () => {}) {
   const materials = new Set<THREE.MeshStandardMaterial>()
   root.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return
@@ -19,6 +20,8 @@ export function createFabricColorWipe(root: THREE.Object3D, height: number) {
     const from = { value: material.map }
     const progress = { value: 1 }
     let requested = material.map
+    const releases = new Map<THREE.Texture, () => void>()
+    if (material.map) releases.set(material.map, leaseTexture(material.map))
 
     material.onBeforeCompile = (shader, renderer) => {
       originalCompile.call(material, shader, renderer)
@@ -54,12 +57,14 @@ export function createFabricColorWipe(root: THREE.Object3D, height: number) {
       setColor(colorId: string, animate: boolean) {
         const next = fabricMapFor(material, colorId)
         if (!next) return
+        if (!releases.has(next)) releases.set(next, leaseTexture(next))
         requested = next
         gsap.killTweensOf(progress)
         if (!animate) {
           material.map = next
           from.value = next
           progress.value = 1
+          invalidate()
           return
         }
         if (progress.value === 1 && material.map === next) return
@@ -75,10 +80,12 @@ export function createFabricColorWipe(root: THREE.Object3D, height: number) {
           value: destination,
           duration: Math.max(0.2, Math.abs(destination - progress.value) * 1.25),
           ease: 'power1.inOut',
+          onUpdate: invalidate,
           onComplete: () => {
             material.map = next
             from.value = next
             progress.value = 1
+            invalidate()
           },
         })
       },
@@ -88,6 +95,8 @@ export function createFabricColorWipe(root: THREE.Object3D, height: number) {
         material.onBeforeCompile = originalCompile
         material.customProgramCacheKey = originalCacheKey
         material.needsUpdate = true
+        releases.forEach((release) => release())
+        releases.clear()
       },
     }
   })

@@ -17,9 +17,10 @@ interface Props {
   view: ProductView
   onChange: (view: CameraView) => void
   onView: (view: ProductView) => void
+  onExpandedChange: (expanded: boolean) => void
 }
 
-export function ViewerCameraMenu({ value, view, comparing, onCompare, onChange, onView }: Props) {
+export function ViewerCameraMenu({ value, view, comparing, onCompare, onChange, onView, onExpandedChange }: Props) {
   const [expanded, setExpanded] = useState(false)
   const panelId = useId()
   const panelRef = useRef<HTMLElement>(null)
@@ -27,6 +28,8 @@ export function ViewerCameraMenu({ value, view, comparing, onCompare, onChange, 
   const triggerRef = useRef<HTMLButtonElement>(null)
   const current = VIEWS.find((item) => item.id === value) ?? VIEWS[0]
   const CurrentIcon = current.icon
+
+  useEffect(() => { onExpandedChange(expanded) }, [expanded, onExpandedChange])
 
   useEffect(() => {
     if (!expanded) return

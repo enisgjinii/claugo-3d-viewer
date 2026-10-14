@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const UNREFERENCED_IN_PRODUCTION = [
+  'models/claugo/original/Qanta_Hapur.glb',
+  'models/claugo/original/Qanta_Claugo.glb',
   'textures/claugo/original/qanta_diffuse.png',
   'textures/claugo/original/qanta_metalness.png',
   'textures/claugo/original/qanta_normal.png',

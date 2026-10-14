@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "tests": [
+    {
+      "engine": "chromium",
+      "test": "keyboard menu, arrows, Escape focus restoration and Tab",
+      "result": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "test": "rendered zoom, demand turntable, rapid reversible color",
+      "result": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "test": "WebGL fallback",
+      "result": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "test": "keyboard menu, arrows, Escape focus restoration and Tab",
+      "result": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "test": "rendered zoom, demand turntable, rapid reversible color",
+      "result": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "test": "WebGL fallback",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

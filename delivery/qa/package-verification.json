@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "method": "ZIP integrity and all manifest hashes checked; runtime source extracted into clean temporary directory and built with installed lockfile dependencies; both optimized GLBs present in dist",
+  "files": 61,
+  "archiveBytesAtVerification": 74116744,
+  "note": "Final archive is regenerated after push to record the final commit SHA; runtime source remains identical."
+}
