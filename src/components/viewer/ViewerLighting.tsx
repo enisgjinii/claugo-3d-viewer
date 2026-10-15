@@ -15,7 +15,7 @@ function ShadowWarmup() {
 
 function LocalStudioEnvironment() {
   return (
-    <Environment resolution={256} frames={1} environmentIntensity={VIEWER.environmentIntensity}>
+    <Environment resolution={512} frames={1} environmentIntensity={VIEWER.environmentIntensity}>
       <Lightformer intensity={6} color="#fff4e7" position={[-4, 3, 5]} rotation={[0, Math.PI * 0.75, 0]} scale={[4, 6, 1]} />
       <Lightformer intensity={4} color="#edf3ff" position={[4, 2, 3]} rotation={[0, -Math.PI * 0.75, 0]} scale={[2, 5, 1]} />
       <Lightformer intensity={5} position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[5, 3, 1]} />
@@ -48,8 +48,8 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
         intensity={1.65}
         color="#fff8f1"
         castShadow
-        shadow-mapSize-width={isMobile ? 1024 : 2048}
-        shadow-mapSize-height={isMobile ? 1024 : 2048}
+        shadow-mapSize-width={isMobile ? 2048 : 4096}
+        shadow-mapSize-height={isMobile ? 2048 : 4096}
         shadow-camera-near={span * 0.2}
         shadow-camera-far={span * 16}
         shadow-camera-left={-shadowExtent}
@@ -70,7 +70,7 @@ export function ViewerLighting({ fit, isMobile }: ViewerLightingProps) {
           scale={shadowScale}
           blur={1.8}
           far={shadowFar}
-          resolution={isMobile ? 512 : 1024}
+          resolution={isMobile ? 1024 : 2048}
           color="#2a241f"
           frames={90}
           smooth

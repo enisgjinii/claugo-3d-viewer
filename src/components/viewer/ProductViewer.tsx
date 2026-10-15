@@ -32,7 +32,7 @@ function supportsWebGL(): boolean {
 
 function configureRenderer(gl: THREE.WebGLRenderer): void {
   gl.outputColorSpace = THREE.SRGBColorSpace
-  gl.toneMapping = THREE.ACESFilmicToneMapping
+  gl.toneMapping = THREE.NeutralToneMapping
   gl.toneMappingExposure = VIEWER.exposure
   gl.setClearColor(0x000000, 0)
   const canvas = gl.domElement
@@ -175,7 +175,7 @@ export function ProductViewer() {
               <div key={pane} className="compare-pane" data-pane={pane}>
                 <Canvas
                   key={`${attempt}:${pane}`}
-                  dpr={[1, comparing ? (isMobile ? 1 : 1.5) : VIEWER.dpr[1]]}
+                  dpr={[1, comparing ? (isMobile ? 1.5 : 2) : VIEWER.dpr[1]]}
                   shadows="percentage"
                   frameloop="demand"
                   gl={{

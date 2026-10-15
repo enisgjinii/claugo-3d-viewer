@@ -4,7 +4,7 @@
  */
 export const VIEWER = {
   fov: 28,
-  dpr: [1, 2] as const,
+  dpr: [1, 3] as const,
   desktopMargin: 0.98,
   mobileMargin: 0.94,
   dampingFactor: 0.085,
