@@ -175,7 +175,7 @@ export function ProductViewer() {
               <div key={pane} className="compare-pane" data-pane={pane}>
                 <Canvas
                   key={`${attempt}:${pane}`}
-                  dpr={[1, comparing ? (isMobile ? 1.5 : 2) : VIEWER.dpr[1]]}
+                  dpr={[VIEWER.dpr[0], VIEWER.dpr[1]]}
                   shadows="percentage"
                   frameloop="demand"
                   gl={{
