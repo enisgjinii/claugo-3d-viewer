@@ -120,3 +120,16 @@ Color changes use `fabricColorWipe.ts`: a GSAP-driven shader uniform blends the 
 ## Color comparison
 
 Compare in the bottom dock opens two real canvases, side by side on desktop and stacked on portrait mobile. Each pane owns a cloned model and independent materials, while sharing immutable source geometry and cached color textures. Comparison shows the selected color beside the other available color, with all color selectors hidden. Portrait mobile keeps only reset and fullscreen utility buttons, plus the compact inspection dock. `comparisonRig.ts` synchronizes camera position, target, and orientation without React updates per frame, transferring control to whichever pane receives input. Camera presets, zoom buttons, reset, open/closed state, and turntable remain shared. Done returns to the single viewer with the left pane's color. Comparison caps DPR at 1.5 on desktop and 1 on mobile.
+
+---
+
+## Author & maintainer
+
+**Enis Gjini** — Full-Stack Engineer & founder of [ANEN Builds](https://anenbuilds.com)  
+Kosovo · Available worldwide
+
+I build software for products that don't fit into templates — real-time 3D configurators, custom commerce platforms, business software and AI-powered tools — from the first interface to the infrastructure behind it.
+
+**CLAUGO Tote — Interactive 3D Product Viewer** is part of my project portfolio. It is built with React, Three.js, Vite, TypeScript. See [AUTHOR.md](AUTHOR.md) for my full profile.
+
+[GitHub](https://github.com/enisgjinii) · [Portfolio](https://enis-gjini.framer.website/) · [ANEN Builds](https://anenbuilds.com) · [LinkedIn](https://linkedin.com/in/enisgjinii) · [hello@enis.dev](mailto:hello@enis.dev)
